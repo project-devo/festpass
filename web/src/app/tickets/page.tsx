@@ -2,18 +2,19 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { api, ApiError, type Booking } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
-import { PinIcon, TicketIcon } from "@/components/icons";
-import { Perforation } from "@/components/perforation";
+import { HoloTicket } from "@/components/holo-ticket";
+import { TicketIcon } from "@/components/icons";
 import { useSession } from "@/components/session";
-import { TicketQr } from "@/components/ticket-qr";
-import { Badge, Notice, PageHeader, PageState, buttonClass } from "@/components/ui";
+import { ConfirmModal, Notice, PageHeader, PageState, buttonClass } from "@/components/ui";
 
 export default function TicketsPage() {
   const { session, loading: sessionLoading } = useSession();
   const [bookings, setBookings] = useState<Booking[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingCancel, setPendingCancel] = useState<Booking | null>(null);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [cancelError, setCancelError] = useState<{ id: string; message: string } | null>(null);
 
@@ -25,20 +26,22 @@ export default function TicketsPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "Something went wrong"));
   }, [session]);
 
-  async function cancel(booking: Booking) {
-    if (!window.confirm(`Cancel your pass for ${booking.event.title}? Your seat goes back to other students.`)) return;
-
+  async function confirmCancel() {
+    if (!pendingCancel) return;
+    const booking = pendingCancel;
     setCancellingId(booking.id);
     setCancelError(null);
     try {
       await api.cancelBooking(booking.id);
       // Mark it cancelled on screen too, so the QR disappears without a reload
       setBookings((list) => list?.map((b) => (b.id === booking.id ? { ...b, status: "cancelled" } : b)) ?? null);
+      setPendingCancel(null);
     } catch (err) {
       setCancelError({
         id: booking.id,
         message: err instanceof ApiError ? err.message : "Something went wrong",
       });
+      setPendingCancel(null);
     } finally {
       setCancellingId(null);
     }
@@ -62,7 +65,10 @@ export default function TicketsPage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-10">
-      <PageHeader title="My tickets" subtitle="Show the QR code at the gate to check in." />
+      <PageHeader
+        title="My tickets"
+        subtitle="Tilt your pass for holographic foil. Show the QR code at the gate."
+      />
 
       {error || !bookings ? (
         <PageState loading={!bookings} error={error} />
@@ -78,55 +84,64 @@ export default function TicketsPage() {
           }
         />
       ) : (
-        <ul className="space-y-6">
-          {bookings.map((booking) => {
+        <ul className="space-y-8">
+          {bookings.map((booking, i) => {
             const confirmed = booking.status === "confirmed";
             return (
-              <li
+              <motion.li
                 key={booking.id}
-                className={`rounded-3xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgb(0_0_0/0.04)] ${confirmed ? "" : "opacity-60"}`}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.36, delay: i * 0.05 }}
               >
-                <div className="flex items-start justify-between gap-3 p-6">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                      {formatDateTime(booking.event.startsAt)}
-                    </p>
-                    <h2 className="mt-1.5 text-lg font-semibold text-zinc-950">{booking.event.title}</h2>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-zinc-500">
-                      <PinIcon className="size-4 shrink-0 text-zinc-400" /> {booking.event.venue}
-                    </p>
-                  </div>
-                  <Badge tone={confirmed ? "green" : "neutral"}>{confirmed ? "Confirmed" : "Cancelled"}</Badge>
-                </div>
-
-                <Perforation notchClass="bg-zinc-50" />
-
-                {confirmed && (
-                  <div className="flex justify-center px-6 pt-6">
-                    <TicketQr token={booking.qrToken} />
-                  </div>
+                <HoloTicket
+                  eyebrow={formatDateTime(booking.event.startsAt)}
+                  title={booking.event.title}
+                  subtitle={booking.event.venue}
+                  status={booking.status}
+                  qrToken={booking.qrToken}
+                  qrSize={188}
+                  serial={booking.id.slice(0, 8).toUpperCase()}
+                  notchClass="bg-canvas"
+                  footerRight={
+                    confirmed && (
+                      <button
+                        type="button"
+                        onClick={() => setPendingCancel(booking)}
+                        disabled={cancellingId === booking.id}
+                        className="cursor-pointer rounded-lg px-2.5 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-soft disabled:opacity-50"
+                      >
+                        {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
+                      </button>
+                    )
+                  }
+                />
+                {cancelError?.id === booking.id && (
+                  <p className="mt-2 text-center text-sm font-medium text-danger">{cancelError.message}</p>
                 )}
-
-                <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
-                  <p className="font-mono text-xs text-zinc-400">#{booking.id.slice(0, 8).toUpperCase()}</p>
-                  {confirmed && (
-                    <button
-                      type="button"
-                      onClick={() => cancel(booking)}
-                      disabled={cancellingId === booking.id}
-                      className="rounded-lg px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50"
-                    >
-                      {cancellingId === booking.id ? "Cancelling..." : "Cancel booking"}
-                    </button>
-                  )}
-                </div>
-
-                {cancelError?.id === booking.id && <p className="px-6 pb-4 text-sm text-red-600">{cancelError.message}</p>}
-              </li>
+              </motion.li>
             );
           })}
         </ul>
       )}
+
+      <ConfirmModal
+        open={Boolean(pendingCancel)}
+        title="Cancel this pass?"
+        description={
+          pendingCancel ? (
+            <>
+              Your seat for <span className="font-semibold text-fg">{pendingCancel.event.title}</span> will be released immediately so another student can book it.
+            </>
+          ) : null
+        }
+        confirmLabel="Cancel pass"
+        cancelLabel="Keep pass"
+        tone="danger"
+        loading={pendingCancel ? cancellingId === pendingCancel.id : false}
+        onConfirm={() => void confirmCancel()}
+        onClose={() => setPendingCancel(null)}
+      />
     </main>
   );
 }

@@ -109,17 +109,60 @@ export const PlusIcon = (p: IconProps) => (
   </Svg>
 );
 
+export const SunIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2m-3.93-7.07-1.41 1.41M6.34 17.66l-1.41 1.41" />
+  </Svg>
+);
+
+export const MoonIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+  </Svg>
+);
+
+export const SearchIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.5-3.5" />
+  </Svg>
+);
+
+export const XIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </Svg>
+);
+
+export const SparkIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z" />
+  </Svg>
+);
+
+export const AlertCircleIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v4M12 16h.01" />
+  </Svg>
+);
+
 export const GithubIcon = ({ className = "size-4" }: IconProps) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
     <path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.9-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
   </svg>
 );
 
-// The FestPass mark: white ticket on an indigo tile, same colours as the tab icon
-export function Logo({ className = "size-7" }: IconProps) {
+// The FestPass mark: white ticket on a vermilion tile with an acid-lime live spark dot
+export function Logo({ className = "size-8" }: IconProps) {
   return (
-    <span className={`inline-flex items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm ${className}`}>
-      <TicketIcon className="size-[60%]" />
+    <span className={`relative inline-flex items-center justify-center rounded-xl bg-accent text-white shadow-sm ${className}`}>
+      <TicketIcon className="size-[58%]" />
+      <span
+        aria-hidden
+        className="absolute -right-0.5 -top-0.5 size-2.5 rounded-full bg-signal ring-2 ring-canvas"
+      />
     </span>
   );
 }

@@ -4,53 +4,79 @@ import { dayOfMonth, monthShort, weekdayTime } from "@/lib/format";
 import { PinIcon } from "@/components/icons";
 import { Badge } from "@/components/ui";
 
-function seatState(seatsLeft: number, capacity: number) {
+export function seatState(seatsLeft: number, capacity: number) {
   if (seatsLeft === 0) return "soldOut" as const;
   if (seatsLeft <= Math.max(5, capacity * 0.1)) return "low" as const;
   return "open" as const;
 }
 
-// Green when plenty of seats, amber when few are left, grey when sold out
+// Lime signal when open, amber when almost gone, muted neutral when sold out
 export function SeatsBadge({ seatsLeft, capacity }: { seatsLeft: number; capacity: number }) {
   const state = seatState(seatsLeft, capacity);
   if (state === "soldOut") return <Badge>Sold out</Badge>;
-  return <Badge tone={state === "low" ? "amber" : "green"}>{`${seatsLeft} of ${capacity} seats left`}</Badge>;
+  return (
+    <Badge tone={state === "low" ? "warn" : "signal"}>
+      <span
+        aria-hidden
+        className={`size-1.5 rounded-full ${state === "low" ? "animate-pulse bg-warn" : "bg-signal"}`}
+      />
+      {`${seatsLeft} of ${capacity} seats left`}
+    </Badge>
+  );
 }
 
-// A bar that fills up as seats are booked
+// Progress bar that fills up as seats are booked
 export function SeatsMeter({ seatsLeft, capacity }: { seatsLeft: number; capacity: number }) {
   const state = seatState(seatsLeft, capacity);
   const booked = capacity - seatsLeft;
   const percent = capacity === 0 ? 0 : Math.round((booked / capacity) * 100);
-  const bar = state === "soldOut" ? "bg-zinc-400" : state === "low" ? "bg-amber-500" : "bg-indigo-600";
+  const bar = state === "soldOut" ? "bg-fg-subtle" : state === "low" ? "bg-warn" : "bg-accent";
 
   return (
     <div>
       <div className="flex items-center justify-between text-xs">
-        <span className={state === "soldOut" ? "font-medium text-zinc-500" : state === "low" ? "font-medium text-amber-700" : "text-zinc-600"}>
+        <span
+          className={`inline-flex items-center gap-1.5 font-medium ${
+            state === "soldOut" ? "text-fg-subtle" : state === "low" ? "text-warn" : "text-fg-muted"
+          }`}
+        >
+          {state === "low" && <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-warn" />}
           {state === "soldOut" ? "Sold out" : state === "low" ? `Only ${seatsLeft} left` : `${seatsLeft} seats left`}
         </span>
-        <span className="tabular-nums text-zinc-400">
+        <span className="font-mono text-[11px] tabular-nums text-fg-subtle">
           {booked}/{capacity}
         </span>
       </div>
-      <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-        <div className={`h-full rounded-full ${bar}`} style={{ width: `${percent}%` }} />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2">
+        <div
+          className={`h-full rounded-full transition-[width] duration-500 ease-out ${bar}`}
+          style={{ width: `${percent}%` }}
+        />
       </div>
     </div>
   );
 }
 
-// Calendar-style date block: "14" over "NOV"
+// Ticket-stub date chip with bold vermilion month header band
 export function DateChip({ iso, large = false }: { iso: string; large?: boolean }) {
   return (
     <div
-      className={`flex shrink-0 flex-col items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 ${
-        large ? "size-16" : "size-12"
+      className={`flex shrink-0 flex-col overflow-hidden rounded-xl border border-line-strong bg-surface-2 text-center ${
+        large ? "w-16" : "w-12"
       }`}
     >
-      <span className={`font-semibold tracking-wide text-indigo-600 ${large ? "text-xs" : "text-[10px]"}`}>{monthShort(iso)}</span>
-      <span className={`font-semibold leading-none tabular-nums text-zinc-950 ${large ? "text-2xl" : "text-lg"}`}>
+      <span
+        className={`bg-accent font-mono font-semibold tracking-wider text-accent-fg ${
+          large ? "py-1 text-[10px]" : "py-0.5 text-[9px]"
+        }`}
+      >
+        {monthShort(iso)}
+      </span>
+      <span
+        className={`flex flex-1 items-center justify-center font-display font-bold leading-none tabular-nums text-fg ${
+          large ? "py-2 text-2xl" : "py-1.5 text-lg"
+        }`}
+      >
         {dayOfMonth(iso)}
       </span>
     </div>
@@ -58,26 +84,37 @@ export function DateChip({ iso, large = false }: { iso: string; large?: boolean 
 }
 
 export function EventCard({ event }: { event: FestEvent }) {
+  const soldOut = event.seatsLeft === 0;
   return (
     <Link
       href={`/events/${event.id}`}
       className={
-        "group flex h-full flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition " +
-        "hover:-translate-y-0.5 hover:border-zinc-300 hover:shadow-md " +
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface p-5 shadow-[var(--shadow-card)] transition duration-200 " +
+        "hover:-translate-y-1 hover:border-accent/55 hover:shadow-[0_18px_36px_-22px_var(--accent)] " +
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       }
     >
+      {/* Subtle vermilion top reveal bar on hover */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r from-accent to-signal transition-transform duration-300 group-hover:scale-x-100"
+      />
+
       <div className="flex gap-4">
         <DateChip iso={event.startsAt} />
         <div className="min-w-0">
-          <h2 className="font-semibold leading-snug text-zinc-950 group-hover:text-indigo-700">{event.title}</h2>
-          <p className="mt-1 text-sm text-zinc-500">{weekdayTime(event.startsAt)}</p>
+          <h2 className={`font-display text-lg font-bold leading-snug tracking-tight transition-colors ${soldOut ? "text-fg-muted" : "text-fg group-hover:text-accent"}`}>
+            {event.title}
+          </h2>
+          <p className="mt-1 font-mono text-xs text-fg-subtle">{weekdayTime(event.startsAt)}</p>
         </div>
       </div>
-      <p className="mt-4 flex items-center gap-1.5 text-sm text-zinc-600">
-        <PinIcon className="size-4 shrink-0 text-zinc-400" />
+
+      <p className="mt-4 flex items-center gap-1.5 text-sm text-fg-muted">
+        <PinIcon className="size-4 shrink-0 text-fg-subtle" />
         <span className="truncate">{event.venue}</span>
       </p>
+
       <div className="mt-auto pt-5">
         <SeatsMeter seatsLeft={event.seatsLeft} capacity={event.capacity} />
       </div>
@@ -85,19 +122,19 @@ export function EventCard({ event }: { event: FestEvent }) {
   );
 }
 
-// Grey placeholder with the same shape as an EventCard, shown while events load
+// Placeholder with the same shape as an EventCard, shown while events load
 export function EventCardSkeleton() {
   return (
-    <div className="h-full animate-pulse rounded-2xl border border-zinc-200 bg-white p-5">
+    <div className="h-full animate-pulse rounded-2xl border border-line bg-surface p-5">
       <div className="flex gap-4">
-        <div className="size-12 rounded-xl bg-zinc-100" />
+        <div className="h-12 w-12 rounded-xl bg-surface-2" />
         <div className="flex-1 space-y-2 pt-1">
-          <div className="h-4 w-3/4 rounded bg-zinc-100" />
-          <div className="h-3 w-1/3 rounded bg-zinc-100" />
+          <div className="h-4 w-3/4 rounded bg-surface-2" />
+          <div className="h-3 w-1/3 rounded bg-surface-2" />
         </div>
       </div>
-      <div className="mt-5 h-3 w-1/2 rounded bg-zinc-100" />
-      <div className="mt-6 h-1.5 rounded-full bg-zinc-100" />
+      <div className="mt-5 h-3 w-1/2 rounded bg-surface-2" />
+      <div className="mt-6 h-1.5 rounded-full bg-surface-2" />
     </div>
   );
 }

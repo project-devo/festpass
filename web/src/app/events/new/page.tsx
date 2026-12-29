@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { motion } from "motion/react";
 import { api, ApiError } from "@/lib/api";
 import { useSession } from "@/components/session";
 import { CalendarIcon } from "@/components/icons";
@@ -62,70 +63,76 @@ export default function NewEventPage() {
     <main className="mx-auto w-full max-w-lg px-4 py-10">
       <PageHeader title="Create an event" subtitle="Students can book it as soon as you save it." />
 
-      <Card>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submit();
-          }}
-          className="space-y-4"
-        >
-          {error && <Alert>{error}</Alert>}
-          <Input
-            label="Title"
-            name="title"
-            required
-            minLength={3}
-            maxLength={100}
-            placeholder="Battle of the Bands"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            error={fieldErrors.title?.[0]}
-          />
-          <Input
-            label="Venue"
-            name="venue"
-            required
-            minLength={2}
-            maxLength={100}
-            placeholder="Main Auditorium"
-            value={venue}
-            onChange={(e) => setVenue(e.target.value)}
-            error={fieldErrors.venue?.[0]}
-          />
-          <div className="grid gap-4 sm:grid-cols-2">
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.32 }}
+      >
+        <Card>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void submit();
+            }}
+            className="space-y-4"
+          >
+            {error && <Alert>{error}</Alert>}
             <Input
-              label="Starts at"
-              name="startsAt"
-              type="datetime-local"
+              label="Title"
+              name="title"
               required
-              value={startsAt}
-              onChange={(e) => setStartsAt(e.target.value)}
-              error={fieldErrors.startsAt?.[0]}
+              minLength={3}
+              maxLength={100}
+              placeholder="Battle of the Bands"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              error={fieldErrors.title?.[0]}
             />
             <Input
-              label="Capacity"
-              name="capacity"
-              type="number"
+              label="Venue"
+              name="venue"
               required
-              min={1}
-              max={5000}
-              placeholder="200"
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value)}
-              error={fieldErrors.capacity?.[0]}
+              minLength={2}
+              maxLength={100}
+              placeholder="Main Auditorium"
+              value={venue}
+              onChange={(e) => setVenue(e.target.value)}
+              error={fieldErrors.venue?.[0]}
             />
-          </div>
-          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
-            <Button type="button" variant="secondary" onClick={() => router.push("/events")}>
-              Cancel
-            </Button>
-            <Button type="submit" loading={saving}>
-              Create event
-            </Button>
-          </div>
-        </form>
-      </Card>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input
+                label="Starts at"
+                name="startsAt"
+                type="datetime-local"
+                required
+                value={startsAt}
+                onChange={(e) => setStartsAt(e.target.value)}
+                error={fieldErrors.startsAt?.[0]}
+              />
+              <Input
+                label="Capacity"
+                name="capacity"
+                type="number"
+                required
+                min={1}
+                max={5000}
+                placeholder="200"
+                value={capacity}
+                onChange={(e) => setCapacity(e.target.value)}
+                error={fieldErrors.capacity?.[0]}
+              />
+            </div>
+            <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="secondary" onClick={() => router.push("/events")}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={saving}>
+                Create event
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </motion.div>
     </main>
   );
 }

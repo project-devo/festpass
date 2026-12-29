@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import type { Html5Qrcode } from "html5-qrcode";
 import { api, ApiError } from "@/lib/api";
 import { useSession } from "@/components/session";
@@ -115,30 +116,51 @@ export default function ScanPage() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-10">
-      <PageHeader title="Scan tickets" subtitle="Point the back camera at the QR code on a student's ticket." />
+      <PageHeader title="Scan tickets" subtitle="Point the back camera at the QR code on a student's pass." />
 
-      <div className="overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-950 shadow-lg">
+      {/* Gate Scanner HUD viewport */}
+      <div className="relative overflow-hidden rounded-[28px] border border-line-strong bg-[#09090D] shadow-2xl">
         {cameraError ? (
-          <p role="alert" className="p-6 text-sm text-red-300">
+          <p role="alert" className="p-6 text-sm text-rose-300">
             {cameraError}
           </p>
         ) : (
-          <div id="reader" className="w-full" />
+          <>
+            <div id="reader" className="min-h-[260px] w-full" />
+
+            {/* Corner targeting brackets + subtle laser sweep (pointer-events-none keeps camera interactive) */}
+            <div aria-hidden className="pointer-events-none absolute inset-6">
+              <span className="absolute left-0 top-0 size-7 rounded-tl-xl border-l-[3px] border-t-[3px] border-[#B8F230]" />
+              <span className="absolute right-0 top-0 size-7 rounded-tr-xl border-r-[3px] border-t-[3px] border-[#B8F230]" />
+              <span className="absolute bottom-0 left-0 size-7 rounded-bl-xl border-b-[3px] border-l-[3px] border-[#B8F230]" />
+              <span className="absolute bottom-0 right-0 size-7 rounded-br-xl border-b-[3px] border-r-[3px] border-[#B8F230]" />
+              <div className="scan-laser h-0.5 w-full rounded-full bg-gradient-to-r from-transparent via-[#B8F230] to-transparent shadow-[0_0_16px_rgba(184,242,48,0.85)]" />
+            </div>
+          </>
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-between rounded-2xl border border-zinc-200 bg-white px-5 py-4">
-        <span className="flex items-center gap-2 text-sm text-zinc-600">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
+      {/* Live device check-in counter */}
+      <div className="mt-4 flex items-center justify-between rounded-2xl border border-line bg-surface px-5 py-4 shadow-[var(--shadow-card)]">
+        <span className="flex items-center gap-2.5 text-sm font-medium text-fg-muted">
+          <span className="relative flex size-2.5">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-signal opacity-75" />
+            <span className="relative inline-flex size-2.5 rounded-full bg-signal" />
           </span>
           Checked in on this device
         </span>
-        <span className="text-2xl font-semibold tabular-nums text-zinc-950">{checkedIn}</span>
+        <motion.span
+          key={checkedIn}
+          initial={{ scale: 1.25, color: "var(--signal-text)" }}
+          animate={{ scale: 1, color: "var(--fg)" }}
+          transition={{ type: "spring", stiffness: 360, damping: 22 }}
+          className="font-display text-3xl font-extrabold tabular-nums"
+        >
+          {checkedIn}
+        </motion.span>
       </div>
 
-      {result && <ResultScreen result={result} />}
+      <AnimatePresence>{result && <ResultScreen result={result} />}</AnimatePresence>
     </main>
   );
 }
@@ -146,19 +168,29 @@ export default function ScanPage() {
 // Full-screen green tick or red cross, readable at arm's length at the gate
 function ResultScreen({ result }: { result: ScanResult }) {
   return (
-    <div
+    <motion.div
       role="status"
       aria-live="assertive"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.16 }}
       className={`fixed inset-0 z-50 flex flex-col items-center justify-center px-6 text-center text-white ${
-        result.ok ? "bg-emerald-600" : "bg-red-600"
+        result.ok ? "bg-emerald-600" : "bg-rose-600"
       }`}
     >
-      <div aria-hidden className="text-[9rem] font-bold leading-none">
+      <motion.div
+        aria-hidden
+        initial={{ scale: 0.6, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 380, damping: 22 }}
+        className="flex size-36 items-center justify-center rounded-full bg-white/15 text-7xl font-bold leading-none ring-2 ring-white/30"
+      >
         {result.ok ? "✓" : "✕"}
-      </div>
-      <p className="mt-6 text-3xl font-semibold">{result.title}</p>
-      {result.studentName && <p className="mt-3 text-2xl">{result.studentName}</p>}
-      {result.eventTitle && <p className="mt-1 text-lg text-white/80">{result.eventTitle}</p>}
-    </div>
+      </motion.div>
+      <p className="mt-7 font-display text-4xl font-extrabold tracking-tight">{result.title}</p>
+      {result.studentName && <p className="mt-3 text-2xl font-medium">{result.studentName}</p>}
+      {result.eventTitle && <p className="mt-1 font-mono text-sm uppercase tracking-wider text-white/80">{result.eventTitle}</p>}
+    </motion.div>
   );
 }

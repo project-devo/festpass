@@ -1,18 +1,129 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-jetbrains-mono);
+
+  --color-canvas: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-fg: var(--accent-fg);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-signal-text: var(--signal-text);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+}
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #09090d;
+  --surface: #121218;
+  --surface-2: #191923;
+  --fg: #f6f5f0;
+  --fg-muted: #a1a1ae;
+  --fg-subtle: #71717e;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent: #ff4d2d;
+  --accent-hover: #ff6648;
+  --accent-soft: rgba(255, 77, 45, 0.15);
+  --accent-fg: #ffffff;
+  --signal: #b8f230;
+  --signal-soft: rgba(184, 242, 48, 0.14);
+  --signal-text: #c9f85c;
+  --warn: #fbbf24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(251, 113, 133, 0.14);
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --grain-opacity: 0.045;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8f5ee;
+  --surface: #ffffff;
+  --surface-2: #efeae0;
+  --fg: #141312;
+  --fg-muted: #57534e;
+  --fg-subtle: #78716c;
+  --border: rgba(20, 19, 18, 0.1);
+  --border-strong: rgba(20, 19, 18, 0.22);
+  --accent: #e63b1f;
+  --accent-hover: #cc2f15;
+  --accent-soft: rgba(230, 59, 31, 0.11);
+  --accent-fg: #ffffff;
+  --signal: #4d7c0f;
+  --signal-soft: rgba(132, 204, 22, 0.2);
+  --signal-text: #365314;
+  --warn: #b45309;
+  --warn-soft: rgba(217, 119, 6, 0.13);
+  --danger: #be123c;
+  --danger-soft: rgba(225, 29, 72, 0.1);
+  --grid-line: rgba(20, 19, 18, 0.055);
+  --grain-opacity: 0.03;
+  --shadow-card: 0 1px 2px rgba(20, 19, 18, 0.05), 0 10px 26px -18px rgba(20, 19, 18, 0.16);
 }
 
 body {
-  @apply bg-zinc-50 font-sans text-zinc-950 antialiased;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  transition:
+    background-color 220ms ease,
+    color 220ms ease;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Faint square grid behind the landing hero */
-.bg-grid {
+/* Theme-aware hairline stage grid behind hero and atmospheric sections */
+.bg-stage-grid {
   background-image:
-    linear-gradient(to right, rgb(24 24 27 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(24 24 27 / 0.05) 1px, transparent 1px);
-  background-size: 40px 40px;
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Subtle SVG film grain overlay for tactile festival-poster depth */
+.bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: var(--grain-opacity);
+}
+
+/* Sweeping laser beam for the /scan gate HUD */
+@keyframes scan-sweep {
+  0%,
+  100% {
+    transform: translateY(0%);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translateY(230px);
+    opacity: 1;
+  }
+}
+
+.scan-laser {
+  animation: scan-sweep 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-laser {
+    animation: none;
+    transform: translateY(115px);
+    opacity: 0.65;
+  }
 }

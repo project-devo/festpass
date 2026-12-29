@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { api, ApiError, type FestEvent } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
 import { DateChip, SeatsBadge, SeatsMeter } from "@/components/event-card";
@@ -62,7 +63,7 @@ export default function EventPage() {
       );
     }
     if (session.role !== "student") {
-      return <p className="text-sm text-zinc-500">Only students can book passes.</p>;
+      return <p className="text-sm text-fg-muted">Only students can book passes.</p>;
     }
     return (
       <Button onClick={() => void book()} loading={booking} disabled={soldOut} className="w-full sm:w-auto">
@@ -73,41 +74,50 @@ export default function EventPage() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-10">
-      <Link href="/events" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-zinc-950">
+      <Link href="/events" className="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted transition hover:text-fg">
         <ArrowLeftIcon /> All events
       </Link>
 
       {error || !event ? (
         <PageState loading={!event} error={error} />
       ) : (
-        <Card bare className="mt-4 overflow-hidden">
-          <div className="p-6 sm:p-8">
-            <div className="flex items-start gap-5">
-              <DateChip iso={event.startsAt} large />
-              <div className="min-w-0 pt-1">
-                <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl">{event.title}</h1>
-                <div className="mt-2">
-                  <SeatsBadge seatsLeft={event.seatsLeft} capacity={event.capacity} />
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <Card bare className="mt-5 overflow-hidden">
+            <div aria-hidden className="h-1.5 w-full bg-gradient-to-r from-accent via-signal to-accent" />
+            <div className="p-6 sm:p-8">
+              <div className="flex items-start gap-5">
+                <DateChip iso={event.startsAt} large />
+                <div className="min-w-0 pt-0.5">
+                  <h1 className="font-display text-2xl font-extrabold leading-tight tracking-tight text-fg sm:text-3xl">
+                    {event.title}
+                  </h1>
+                  <div className="mt-3">
+                    <SeatsBadge seatsLeft={event.seatsLeft} capacity={event.capacity} />
+                  </div>
                 </div>
+              </div>
+
+              <dl className="mt-8 grid gap-5 rounded-2xl border border-line bg-surface-2/50 p-5 sm:grid-cols-3">
+                <Detail icon={<CalendarIcon />} label="When" value={formatDateTime(event.startsAt)} />
+                <Detail icon={<PinIcon />} label="Venue" value={event.venue} />
+                <Detail icon={<UsersIcon />} label="Capacity" value={`${event.capacity} seats`} />
+              </dl>
+
+              <div className="mt-8">
+                <SeatsMeter seatsLeft={event.seatsLeft} capacity={event.capacity} />
               </div>
             </div>
 
-            <dl className="mt-8 grid gap-4 sm:grid-cols-3">
-              <Detail icon={<CalendarIcon />} label="When" value={formatDateTime(event.startsAt)} />
-              <Detail icon={<PinIcon />} label="Venue" value={event.venue} />
-              <Detail icon={<UsersIcon />} label="Capacity" value={`${event.capacity} seats`} />
-            </dl>
-
-            <div className="mt-8">
-              <SeatsMeter seatsLeft={event.seatsLeft} capacity={event.capacity} />
+            <div className="space-y-3 border-t border-line bg-surface-2/40 px-6 py-5 sm:px-8">
+              {bookError && <Alert>{bookError}</Alert>}
+              {bookingArea()}
             </div>
-          </div>
-
-          <div className="space-y-3 border-t border-zinc-200 bg-zinc-50 px-6 py-5 sm:px-8">
-            {bookError && <Alert>{bookError}</Alert>}
-            {bookingArea()}
-          </div>
-        </Card>
+          </Card>
+        </motion.div>
       )}
     </main>
   );
@@ -116,10 +126,10 @@ export default function EventPage() {
 function Detail({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 text-zinc-400">{icon}</span>
+      <span className="mt-0.5 text-accent">{icon}</span>
       <div>
-        <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500">{label}</dt>
-        <dd className="mt-0.5 text-sm font-medium text-zinc-950">{value}</dd>
+        <dt className="font-mono text-[11px] font-semibold uppercase tracking-wider text-fg-subtle">{label}</dt>
+        <dd className="mt-0.5 text-sm font-semibold text-fg">{value}</dd>
       </div>
     </div>
   );
